@@ -589,6 +589,8 @@ body {
 
 .viewer-body {
   position: relative;
+  display: flex;
+  flex-direction: column;
   flex: 1;
   min-height: 0;
   background: #334155;
@@ -597,8 +599,117 @@ body {
 .pdf-frame {
   width: 100%;
   height: 100%;
+  flex: 1;
   border: none;
   display: block;
+}
+
+.pdf-frame[hidden],
+.pdf-canvas-viewer[hidden],
+.mobile-pdf-fallback[hidden] {
+  display: none;
+}
+
+.mobile-pdf-fallback {
+  padding: 14px 16px;
+  background: var(--bg-surface-alt);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mobile-pdf-fallback p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.mobile-fallback-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.mobile-fallback-actions .btn {
+  flex: 1;
+}
+
+.pdf-canvas-viewer {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: #334155;
+}
+
+.pdf-canvas-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: rgba(15, 23, 42, 0.85);
+  color: #f8fafc;
+  font-size: 0.8rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.pdf-page-info {
+  font-weight: 600;
+}
+
+.pdf-zoom-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.zoom-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.zoom-level {
+  min-width: 44px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.pdf-pages {
+  flex: 1;
+  overflow: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pdf-page-canvas {
+  display: block;
+  background: #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  max-width: none;
+}
+
+.pdf-canvas-status {
+  color: #e2e8f0;
+  font-size: 0.9rem;
+  padding: 24px 16px;
+  text-align: center;
 }
 
 .viewer-footer {
