@@ -5,6 +5,16 @@
   const categoryPills = Array.from(document.querySelectorAll(".pill"));
 
   const pdfFrame = document.getElementById("pdfFrame");
+  const pdfCanvasViewer = document.getElementById("pdfCanvasViewer");
+  const pdfPages = document.getElementById("pdfPages");
+  const pdfPageInfo = document.getElementById("pdfPageInfo");
+  const zoomOutBtn = document.getElementById("zoomOutBtn");
+  const zoomInBtn = document.getElementById("zoomInBtn");
+  const zoomLevel = document.getElementById("zoomLevel");
+  const mobilePdfFallback = document.getElementById("mobilePdfFallback");
+  const mobileOpenBtn = document.getElementById("mobileOpenBtn");
+  const mobileDownloadBtn = document.getElementById("mobileDownloadBtn");
+
   const viewerPanel = document.getElementById("viewerPanel");
   const viewerTitle = document.getElementById("viewerTitle");
   const viewerSubtitle = document.getElementById("viewerSubtitle");
@@ -20,22 +30,151 @@
   const sidebar = document.getElementById("sidebar");
 
   const mobileQuery = window.matchMedia("(max-width: 900px)");
+  const coarsePointerQuery = window.matchMedia("(pointer: coarse)");
+
+  const PDFJS_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+  const PDFJS_WORKER_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
   let activeCategory = "Umum";
+  let pdfJsPromise = null;
+  let currentPdfDoc = null;
+  let currentPdfSrc = "";
+  let currentZoom = 1;
+  let renderToken = 0;
+
+  function isMobileDevice() {
+    return mobileQuery.matches || coarsePointerQuery.matches;
+  }
+
+  function loadPdfJs() {
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+      return Promise.resolve(window.pdfjsLib);
+    }
+    if (pdfJsPromise) return pdfJsPromise;
+
+    pdfJsPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = PDFJS_URL;
+      script.async = true;
+      script.onload = () => {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+          resolve(window.pdfjsLib);
+        } else {
+          reject(new Error("PDF.js gagal dimuat"));
+        }
+      };
+      script.onerror = () => reject(new Error("Gagal memuat PDF.js"));
+      document.head.appendChild(script);
+    });
+
+    return pdfJsPromise;
+  }
+
+  async function renderPdfPages(pdfDoc, token) {
+    pdfPages.innerHTML = "";
+    const containerWidth = Math.max(pdfPages.clientWidth - 24, 260);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum += 1) {
+      if (token !== renderToken) return;
+
+      const page = await pdfDoc.getPage(pageNum);
+      if (token !== renderToken) return;
+
+      const unscaledViewport = page.getViewport({ scale: 1 });
+      const fitScale = (containerWidth / unscaledViewport.width) * currentZoom;
+      const viewport = page.getViewport({ scale: fitScale });
+
+      const canvas = document.createElement("canvas");
+      canvas.className = "pdf-page-canvas";
+      canvas.width = Math.floor(viewport.width * dpr);
+      canvas.height = Math.floor(viewport.height * dpr);
+      canvas.style.width = `${Math.floor(viewport.width)}px`;
+      canvas.style.height = `${Math.floor(viewport.height)}px`;
+
+      pdfPages.appendChild(canvas);
+
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      await page.render({ canvasContext: ctx, viewport }).promise;
+    }
+  }
+
+  async function renderWithPdfJs(src) {
+    const token = ++renderToken;
+    pdfFrame.hidden = true;
+    mobilePdfFallback.hidden = true;
+    pdfCanvasViewer.hidden = false;
+    pdfPageInfo.textContent = "Memuat PDF...";
+    pdfPages.innerHTML = '<div class="pdf-canvas-status">Sedang membuka dokumen PDF...</div>';
+
+    try {
+      const pdfjs = await loadPdfJs();
+      if (token !== renderToken) return;
+
+      const loadingTask = pdfjs.getDocument(encodeURI(src));
+      const pdfDoc = await loadingTask.promise;
+      if (token !== renderToken) return;
+
+      currentPdfDoc = pdfDoc;
+      pdfPageInfo.textContent = `${pdfDoc.numPages} halaman`;
+      zoomLevel.textContent = `${Math.round(currentZoom * 100)}%`;
+      await renderPdfPages(pdfDoc, token);
+    } catch {
+      if (token !== renderToken) return;
+      currentPdfDoc = null;
+      pdfCanvasViewer.hidden = true;
+      pdfFrame.hidden = false;
+      pdfFrame.src = src;
+      mobilePdfFallback.hidden = false;
+    }
+  }
 
   function showPdf({ src, title, subtitle, downloadName }) {
-    pdfFrame.src = src;
+    currentPdfSrc = src;
     viewerTitle.textContent = title;
     viewerSubtitle.textContent = subtitle;
 
     openTabBtn.href = src;
     downloadBtn.href = src;
+    mobileOpenBtn.href = src;
+    mobileDownloadBtn.href = src;
     if (downloadName) {
       downloadBtn.setAttribute("download", downloadName);
+      mobileDownloadBtn.setAttribute("download", downloadName);
     } else {
       downloadBtn.setAttribute("download", "");
+      mobileDownloadBtn.setAttribute("download", "");
     }
+
+    if (isMobileDevice() && window.location.protocol !== "file:") {
+      renderWithPdfJs(src);
+      return;
+    }
+
+    renderToken += 1;
+    currentPdfDoc = null;
+    pdfCanvasViewer.hidden = true;
+    pdfFrame.hidden = false;
+    pdfFrame.src = src;
+    mobilePdfFallback.hidden = !isMobileDevice();
   }
+
+  zoomOutBtn.addEventListener("click", () => {
+    if (!currentPdfDoc || currentZoom <= 0.75) return;
+    currentZoom = Math.max(0.75, currentZoom - 0.25);
+    zoomLevel.textContent = `${Math.round(currentZoom * 100)}%`;
+    renderPdfPages(currentPdfDoc, ++renderToken);
+  });
+
+  zoomInBtn.addEventListener("click", () => {
+    if (!currentPdfDoc || currentZoom >= 2.25) return;
+    currentZoom = Math.min(2.25, currentZoom + 0.25);
+    zoomLevel.textContent = `${Math.round(currentZoom * 100)}%`;
+    renderPdfPages(currentPdfDoc, ++renderToken);
+  });
 
   function selectCard(card) {
     docCards.forEach((item) => item.classList.remove("active"));
@@ -183,5 +322,21 @@
     }
   });
 
-  mobileQuery.addEventListener("change", syncSidebarState);
+  mobileQuery.addEventListener("change", () => {
+    syncSidebarState();
+    if (currentPdfSrc) {
+      showPdf({
+        src: currentPdfSrc,
+        title: viewerTitle.textContent,
+        subtitle: viewerSubtitle.textContent,
+        downloadName: downloadBtn.getAttribute("download"),
+      });
+    }
+  });
+
+  // Muat dokumen aktif awal (agar langsung tampil di HP maupun desktop)
+  const initialCard = document.querySelector(".doc-card.active") || docCards[0];
+  if (initialCard) {
+    selectCard(initialCard);
+  }
 })();
