@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Dokumen PDF — Tutorial E-Rapor</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" id="sidebarToggle" class="icon-btn sidebar-toggle-btn" title="Sembunyikan sidebar"
+          aria-label="Sembunyikan atau tampilkan sidebar" aria-expanded="true" aria-controls="sidebar">
+          <svg class="sidebar-hide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="9" y1="3" x2="9" y2="21"></line>
+            <path d="M16 15l-3-3 3-3"></path>
+          </svg>
+          <svg class="sidebar-show-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="9" y1="3" x2="9" y2="21"></line>
+            <path d="M14 9l3 3-3 3"></path>
+          </svg>
+          <span class="sidebar-toggle-label">Daftar PDF</span>
+        </button>
+
+        <div class="brand">
+          <div class="brand-logo">
+            <img src="logo smk.png  " alt="Logo SMKN 1 Muara Teweh" class="school-logo"
+              onerror="this.hidden=true; this.nextElementSibling.hidden=false;" />
+            <div class="brand-icon-fallback" aria-hidden="true" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <path d="M9 15h6"></path>
+                <path d="M9 11h6"></path>
+              </svg>
+            </div>
+          </div>
+          <div class="brand-text">
+            <h1>Panduan E-Rapor</h1>
+            <p class="subtitle">SMKN 1 Muara Teweh</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="themeToggle" class="icon-btn" title="Ganti tema terang/gelap" aria-label="Ganti tema">
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="workspace" id="workspace">
+      <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+      <!-- Sidebar Daftar Link PDF -->
+      <aside class="sidebar" id="sidebar" aria-label="Daftar Link Dokumen PDF">
+        <div class="sidebar-mobile-header">
+          <span>Daftar Dokumen PDF</span>
+          <button type="button" id="sidebarCloseBtn" class="icon-btn" title="Tutup daftar"
+            aria-label="Tutup daftar PDF">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="sidebar-controls">
+          <div class="category-pills" id="categoryPills" role="tablist" aria-label="Filter kategori">
+            <button type="button" class="pill active" data-category="Umum">Umum</button>
+            <button type="button" class="pill" data-category="Guru">Guru</button>
+            <button type="button" class="pill" data-category="Wali Kelas">Wali Kelas</button>
+          </div>
+        </div>
+
+        <div class="list-header">
+          <span>Daftar Link PDF</span>
+          <span class="doc-count" id="docCount">5 dokumen</span>
+        </div>
+
+        <!--
+          CARA MENAMBAH LINK PDF BARU:
+          1. Simpan file PDF Anda ke dalam folder "pdf/"
+          2. Salin salah satu blok <a class="doc-card" ...>...</a> di bawah ini
+          3. Ubah atribut href="pdf/nama-file-anda.pdf", judul, deskripsi, dan data-category
+        -->
+        <nav class="doc-list" id="docList">
+          <a class="doc-card active" href="pdf/umum/panduan login.pdf" data-category="Umum"
+            data-title="Panduan Login E-Rapor">
+            <span class="pdf-badge">PDF</span>
+            <div class="doc-info">
+              <strong class="doc-title">Panduan Login E-Rapor</strong>
+            </div>
+          </a>
+
+          <a class="doc-card" href="pdf/guru/1. Mengelola Tujuan Pembelajaran.pdf" data-category="Guru"
+            data-title="1. Mengelola Tujuan Pembelajaran"
+            data-desc="Langkah input tujuan pembelajaran, nilai sumatif, dan deskripsi capaian.">
+            <span class="pdf-badge">PDF</span>
+            <div class="doc-info">
+              <strong class="doc-title">1. Mengelola Tujuan Pembelajaran</strong>
+            </div>
+          </a>
+
+          <a class="doc-card" href="pdf/guru/2. Input Nilai Rapor.pdf" data-category="Guru"
+            data-title="2. Input Nilai Rapor"
+            data-desc="Langkah input tujuan pembelajaran, nilai sumatif, dan deskripsi capaian.">
+            <span class="pdf-badge">PDF</span>
+            <div class="doc-info">
+              <strong class="doc-title">2. Input Nilai Rapor</strong>
+            </div>
+          </a>
+
+          <a class="doc-card" href="pdf/guru/3. Mengelola Nilai Yang Tersimpan.pdf" data-category="Guru"
+            data-title="3. Mengelola Nilai Yang Tersimpan"
+            data-desc="Langkah input tujuan pembelajaran, nilai sumatif, dan deskripsi capaian.">
+            <span class="pdf-badge">PDF</span>
+            <div class="doc-info">
+              <strong class="doc-title">3. Mengelola Nilai Yang Tersimpan</strong>
+            </div>
+          </a>
+
+          <a class="doc-card" href="pdf/walas/panduan walas.pdf" data-category="Wali Kelas"
+            data-title="Panduan Wali Kelas"
+            data-desc="Cara cek kelengkapan nilai, input kehadiran, catatan, dan cetak rapor.">
+            <span class="pdf-badge">PDF</span>
+            <div class="doc-info">
+              <strong class="doc-title">Panduan Wali Kelas</strong>
+            </div>
+          </a>
+        </nav>
+
+        <div class="empty-search" id="emptySearch" hidden>
+          <p>Tidak ada dokumen pada kategori ini.</p>
+        </div>
+
+        <div class="sidebar-cta">
+          <p class="cta-text">Sudah membaca semua modul panduan?</p>
+          <a href="http://82.41.42.237:3154/" target="_blank" rel="noopener noreferrer" class="cta-btn">
+            <span>Masuk ke Aplikasi E-Rapor</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+        </div>
+      </aside>
+
+      <!-- Panel Penampil PDF -->
+      <section class="viewer-panel" id="viewerPanel" aria-label="Penampil Dokumen PDF">
+        <div class="viewer-toolbar">
+          <div class="viewer-meta">
+            <span class="status-dot" aria-hidden="true"></span>
+            <div class="viewer-titles">
+              <h2 id="viewerTitle">Panduan Login E-Rapor</h2>
+              <p id="viewerSubtitle">pdf/umum/panduan login.pdf</p>
+            </div>
+          </div>
+
+          <div class="viewer-actions">
+            <a id="openTabBtn" href="pdf/umum/panduan login.pdf" target="_blank" rel="noopener noreferrer"
+              class="btn btn-ghost" title="Buka di tab browser baru">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+              <span>Tab Baru</span>
+            </a>
+
+            <a id="downloadBtn" href="pdf/umum/panduan login.pdf" download class="btn btn-primary"
+              title="Unduh file PDF">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Unduh</span>
+            </a>
+
+            <button type="button" id="fullscreenBtn" class="btn btn-ghost icon-only" title="Tampilan Layar Penuh"
+              aria-label="Layar penuh">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" y1="3" x2="14" y2="10"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="viewer-body">
+          <iframe id="pdfFrame" class="pdf-frame" src="pdf/umum/panduan login.pdf"
+            title="Penampil Dokumen PDF"></iframe>
+        </div>
+
+        <div class="viewer-footer">
+          <span>Created By Admin E-Rapor</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
